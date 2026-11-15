@@ -7,8 +7,6 @@ Basic menu system and notification working.
 If you want to use it on PineTime comment the #define P8WATCH to enable the PineTime Pinout. 
 For other watches please try to check the pinout of them and make changes as needed.
 
-**You can support my work via paypal: https://paypal.me/hoverboard1 This keeps projects like this coming.**
-
 Use this portable Arduino version:
 - https://atcnetz.de/downloads/D6Arduino.rar
 
