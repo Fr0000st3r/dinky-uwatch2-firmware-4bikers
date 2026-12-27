@@ -15,6 +15,11 @@
 #include "bootloader.h"
 #include "push.h"
 #include "accl.h"
+#include "menu.h"
+
+String motoArrow = "<";
+String motoDist = "550m";
+String motoStreet = "Av. Central";
 
 BLEPeripheral                   blePeripheral           = BLEPeripheral();
 BLEService                      main_service     = BLEService("190A");
@@ -152,4 +157,17 @@ void filterCmd(String Command) {
   } else if (Command.substring(0, 8) == "AT+TICK=") {
     show_msgBody(Command.substring(8));
   }
+  else if (Command.substring(0, 7) == "AT+NAV=") {
+  String data = Command.substring(7);
+  int p1 = data.indexOf('|');
+  int p2 = data.indexOf('|', p1 + 1);
+  String dir = data.substring(0, p1);
+  motoArrow = (dir == "L") ? "<" : (dir == "R") ? ">" : "^";
+  motoDist = data.substring(p1 + 1, p2);
+  motoStreet = data.substring(p2 + 1);
+  if (get_sleep()) sleep_up(WAKEUP_BLEPUSH);
+  display_motonav();
+  set_sleep_time();
+  ble_write("AT+NAV:OK");
+}
 }

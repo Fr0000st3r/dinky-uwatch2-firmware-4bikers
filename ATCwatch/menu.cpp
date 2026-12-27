@@ -37,6 +37,7 @@
 #include "menu_Log.h"
 #include "menu_Settings.h"
 #include <lvgl.h>
+#include "menu_MotoNav.h"
 
 long last_main_run;
 int vars_menu = -1;
@@ -57,7 +58,8 @@ app_struct updateApp = {"Bootloader", &IsymbolBootloader, &updateScreen};
 app_struct offApp = {"Shutdown", &IsymbolShutdown, &offScreen};
 app_struct settingsApp = {"Settings", &IsymbolSettings, &settingsScreen};
 
-app_struct animationApp = {"Animation", &IsymbolAnimation, &animationScreen};
+// app_struct animationApp = {"Animation", &IsymbolAnimation, &animationScreen};
+app_struct motoNavApp = {"MotoNav", &IsymbolChart, &motoNavScreen};
 app_struct infosApp = {"Infos", &IsymbolInfos, &infosScreen};
 app_struct acclApp = {"Accl", &IsymbolAccl , &acclScreen};
 app_struct demoApp = {"Demo", &IsymbolChart , &demoScreen};
@@ -68,7 +70,7 @@ app_struct httpApp = {"HTTP", &IsymbolMouse , &httpScreen};
 app_struct logApp = {"Logging", &IsymbolAnimation , &logScreen};
 
 int maxApps = 4;
-AppScreen apps1Screen(1, maxApps, &notifyApp, &heartApp, &debugApp, &animationApp);
+AppScreen apps1Screen(1, maxApps, &notifyApp, &heartApp, &debugApp, &motoNavApp);
 AppScreen apps2Screen(2, maxApps, &rebootApp, &updateApp, &offApp, &settingsApp);
 AppScreen apps3Screen(3, maxApps, &infosApp, &acclApp, &demoApp, &batteryApp);
 AppScreen apps4Screen(4, maxApps, &flashApp, &touchApp, &httpApp, &logApp);
@@ -82,6 +84,12 @@ void init_menu() {
 void display_home() {
   lastScreen = currentScreen;
   currentScreen = &homeScreen;
+  vars_menu = 0;
+}
+
+void display_motonav() {
+  lastScreen = currentScreen;
+  currentScreen = &motoNavScreen;
   vars_menu = 0;
 }
 

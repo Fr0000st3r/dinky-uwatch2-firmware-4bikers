@@ -13,6 +13,7 @@
 
 void init_menu();
 void display_home();
+void display_motonav();
 void display_notify();
 void display_charging();
 void display_booting();
