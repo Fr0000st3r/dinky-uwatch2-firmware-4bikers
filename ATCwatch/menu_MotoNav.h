@@ -3,6 +3,7 @@
 #include "class.h"
 #include "menu.h"
 #include "fonts.h"
+#include "arrows_motonav.h"
 #include <lvgl.h>
 extern String motoArrow, motoDist, motoStreet;
 
@@ -15,10 +16,15 @@ class MotoNavScreen : public Screen
       st.text.color = LV_COLOR_WHITE;
       st.text.font = &mksd50;
 
-      label_arrow = lv_label_create(lv_scr_act(), NULL);
-      lv_label_set_text(label_arrow, "<");
-      lv_obj_set_style(label_arrow, &st);
-      lv_obj_align(label_arrow, NULL, LV_ALIGN_CENTER, 0, -60);
+      lv_style_copy(&style_arrow, &lv_style_plain);
+      style_arrow.image.color = LV_COLOR_WHITE;
+      style_arrow.image.opa = LV_OPA_COVER;
+
+      img_arrow = lv_img_create(lv_scr_act(), NULL);
+      lv_img_set_src(img_arrow, &arrow_left);
+      lv_obj_set_style(img_arrow, &style_arrow);
+      lv_obj_align(img_arrow, NULL, LV_ALIGN_CENTER, 0, -62);
+      lastArrowShown = "";
 
       label_dist = lv_label_create(lv_scr_act(), NULL);
       lv_label_set_text(label_dist, "550m");
@@ -31,7 +37,12 @@ class MotoNavScreen : public Screen
     }
     virtual void main()
     {
-      lv_label_set_text(label_arrow, motoArrow.c_str());
+      if (motoArrow != lastArrowShown) {
+        lastArrowShown = motoArrow;
+        if (motoArrow == "<") lv_img_set_src(img_arrow, &arrow_left);
+        else if (motoArrow == ">") lv_img_set_src(img_arrow, &arrow_right);
+        else lv_img_set_src(img_arrow, &arrow_straight);
+      }
       lv_label_set_text(label_dist, motoDist.c_str());
       lv_label_set_text(label_street, motoStreet.c_str());
     }
@@ -47,6 +58,9 @@ class MotoNavScreen : public Screen
   private:
     lv_style_t st;
     lv_obj_t *label_arrow, *label_dist, *label_street;
+    lv_obj_t *img_arrow;
+    lv_style_t style_arrow;
+    String lastArrowShown;
 };
 
 MotoNavScreen motoNavScreen;
