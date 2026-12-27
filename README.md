@@ -1,51 +1,74 @@
-# ATCwatch  -WatcH
-Custom Arduino C++ firmware for the P8 and PineTime plus many more DaFit Smartwatches
+# Dinky — UWATCH2 Firmware 4 Bikers
 
-About 150–200uA standby current consumtion. Currently 92 Hours Runtime with heavy notification and usage!
-Basic menu system and notification working.
+Custom firmware for the **Umidigi UWATCH2**, turning it into a BLE motorcycle
+navigation display: a giant turn arrow, distance and street name sent from an
+Android companion app reading Google Maps indications.
 
-If you want to use it on PineTime comment the #define P8WATCH to enable the PineTime Pinout. 
-For other watches please try to check the pinout of them and make changes as needed.
+Named after **Dinky**, my dog, who supervised development from my legs.
 
-Use this portable Arduino version:
-- https://atcnetz.de/downloads/D6Arduino.rar
+> ⚠️ **Warning:** flashing custom firmware is irreversible on this watch —
+> there is no way back to the stock firmware, and a bad flash can brick it.
+> This is a personal hobby project, tested only on my own UWATCH2
+> (MOY-TCV3-2.0.0). Flash at your own risk.
 
-Here is a manual on how to use it:
-- https://youtu.be/3gjmEdEDJ5A
+## Based on ATCwatch
 
-Unzip, open Arduino.exe, open the ATCwatch.ino file and compile. Done.
-Simply select the DaFit as the board and click on compile. You will get an Update file you can flash in the Arduino folder.
+This project is a derivative work of
+**[ATCwatch](https://github.com/atc1441/ATCwatch)** by
+**Aaron Christophel ([@atc1441](https://github.com/atc1441))**, custom
+Arduino C++ firmware for the P8, PineTime and many DaFit smartwatches.
+The bootloader, BLE stack integration, menu system, drivers and most of the
+firmware come from his work — without ATCwatch, this project would not exist.
 
-Please make sure you have always an option to go back to Bootloader somehow. I can only suggest to have one watch opened and connected an SWD St-Link V2 to it to develop on that.
+This is an unofficial fork/derivative and is not affiliated with or endorsed
+by Aaron Christophel, Umidigi or DaFit.
 
+Upstream credits also go to Daniel Thompson
+([wasp-os](https://github.com/daniel-thompson/wasp-os)) and
+[@endian-albin](https://github.com/endian-albin) for licensing help, as noted
+in the original ATCwatch README.
 
-**This can be flashed without opening the Watch with this Repo https://github.com/atc1441/DaFlasherFiles and the DaFlasher app from the PlayStore (Android):**
-- https://play.google.com/store/apps/details?id=com.atcnetz.paatc.patc&hl=en_US
-- https://www.youtube.com/watch?v=gUVEz-pxhgg
+## What I changed
 
-This firmware is meant to be used with the D6Notification App from the PlayStore (Android):
-- https://play.google.com/store/apps/details?id=com.atcnetz.de.notification&hl=gsw
+- **MotoNav screen** (`menu_MotoNav.h`): full-screen navigation view with a
+  giant 144×96 bitmap turn arrow (left / right / straight), distance and
+  street name, readable at a glance on the motorcycle.
+- **BLE navigation command** (`AT+NAV=<L|R|other>|<distance>|<street>`,
+  parsed in `ble.cpp`): lets the companion app push each Maps indication to
+  the watch over service `0x190A`, characteristic `0x0001`.
+- **Wake on navigation**: every `AT+NAV` update wakes the watch, jumps to the
+  MotoNav screen and resets a 10-minute sleep timer, so the indication stays
+  visible while riding.
+- Tuned and tested on the Umidigi UWATCH2 (P8 variant pinout).
 
-## Credits
-Many Thanks to Daniel Thompson for his help (https://github.com/daniel-thompson/wasp-os).
+## Companion app
 
-Also many Thanks to https://github.com/endian-albin for helping so much with the Licensing.
+The Android companion that reads Google Maps notifications and sends them to
+the watch lives in a separate repo:
+**[Fr0000st3r/moto-nav](https://github.com/Fr0000st3r/moto-nav)**
 
-## Copyright and licenses
+## Building
 
-This program is created by Aaron Christophel and made available under the GNU General Public License version 3 or, at your option, any later version.
+1. Use the portable D6 Arduino IDE linked from the
+   [ATCwatch README](https://github.com/atc1441/ATCwatch) (Windows).
+2. Open `ATCwatch/ATCwatch.ino`.
+3. Select the **DaFit Watch Bootloader 23** board and compile; Arduino
+   generates the DFU update zip you flash to the watch.
 
-The icons are under the Apache License 2.0 and taken from here:
-- https://github.com/Remix-Design/RemixIcon
-- https://github.com/google/material-design-icons/ (the boot logo)
+## License
 
-The Montserrat font is under the SIL Open Font License, Version 1.1 and taken from here:
-- https://fonts.google.com/specimen/Montserrat
+This program is based on ATCwatch, created by Aaron Christophel and made
+available under the **GNU General Public License version 3 or, at your
+option, any later version** (`GPL-3.0-or-later`). My modifications are
+distributed under the same license. See the [`LICENSES/`](LICENSES/)
+directory for the full texts.
 
-## FAQ / Errors
-#### Code does not compile / Arduino puts out errors.
----> This code is meant to be used with the D6Arduino.rar on Windows and is tested that way. Sometimes I make changes to it so you need to update that also when getting the newest firmware. I will try to add information when you need to update it but can not guarantee it, so just try an update if it does not work.
+- Icons: Apache License 2.0, from
+  [Remix Icon](https://github.com/Remix-Design/RemixIcon) and
+  [Material Design Icons](https://github.com/google/material-design-icons/)
+  (boot logo).
+- Montserrat font: SIL Open Font License 1.1, from
+  [Google Fonts](https://fonts.google.com/specimen/Montserrat).
 
-The latest update that needs the newest D6Arduino.rar file is this: https://github.com/atc1441/ATCwatch/commit/0dd3138d10d5c8f1a776ad1b7f1d4819d686e46f
-
-SPDX-License-Identifier: GPL-3.0-or-later
+Original copyright notices and SPDX headers in the source files are kept
+intact, as required by their licenses.
