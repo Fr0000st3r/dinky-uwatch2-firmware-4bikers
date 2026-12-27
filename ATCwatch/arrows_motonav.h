@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Carlos Urrutia
+
 #pragma once
 #include <lvgl.h>
 
