@@ -69,50 +69,56 @@ class AppScreen : public Screen
       lv_label_set_text(image_label, _app1->_title);
       lv_obj_align(image_label, button_image1, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 2);
 
-      button_image2 = lv_imgbtn_create(lv_scr_act(), NULL);
-      lv_imgbtn_set_src(button_image2, LV_BTN_STATE_REL, _app2->_symbol);
-      lv_imgbtn_set_src(button_image2, LV_BTN_STATE_PR, _app2->_symbol);
-      lv_imgbtn_set_toggle(button_image2, false);
-      if (_app2->_symbol->header.cf == LV_IMG_CF_ALPHA_1BIT) {
-        lv_imgbtn_set_style(button_image2, LV_IMGBTN_STYLE_REL, &style_imgbtn);
-        lv_imgbtn_set_style(button_image2, LV_IMGBTN_STYLE_PR, &style_imgbtn);
+      if (_app2 != NULL) {
+        button_image2 = lv_imgbtn_create(lv_scr_act(), NULL);
+        lv_imgbtn_set_src(button_image2, LV_BTN_STATE_REL, _app2->_symbol);
+        lv_imgbtn_set_src(button_image2, LV_BTN_STATE_PR, _app2->_symbol);
+        lv_imgbtn_set_toggle(button_image2, false);
+        if (_app2->_symbol->header.cf == LV_IMG_CF_ALPHA_1BIT) {
+          lv_imgbtn_set_style(button_image2, LV_IMGBTN_STYLE_REL, &style_imgbtn);
+          lv_imgbtn_set_style(button_image2, LV_IMGBTN_STYLE_PR, &style_imgbtn);
+        }
+        lv_obj_set_pos(button_image2, 136, 28);
+        lv_obj_set_event_cb(button_image2, lv_event_handler);
+
+        image_label = lv_label_create(lv_scr_act(), NULL);
+        lv_label_set_text(image_label, _app2->_title);
+        lv_obj_align(image_label, button_image2, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 2);
       }
-      lv_obj_set_pos(button_image2, 136, 28);
-      lv_obj_set_event_cb(button_image2, lv_event_handler);
 
-      image_label = lv_label_create(lv_scr_act(), NULL);
-      lv_label_set_text(image_label, _app2->_title);
-      lv_obj_align(image_label, button_image2, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 2);
+      if (_app3 != NULL) {
+        button_image3 = lv_imgbtn_create(lv_scr_act(), NULL);
+        lv_imgbtn_set_src(button_image3, LV_BTN_STATE_REL, _app3->_symbol);
+        lv_imgbtn_set_src(button_image3, LV_BTN_STATE_PR, _app3->_symbol);
+        lv_imgbtn_set_toggle(button_image3, false);
+        if (_app3->_symbol->header.cf == LV_IMG_CF_ALPHA_1BIT) {
+          lv_imgbtn_set_style(button_image3, LV_IMGBTN_STYLE_REL, &style_imgbtn);
+          lv_imgbtn_set_style(button_image3, LV_IMGBTN_STYLE_PR, &style_imgbtn);
+        }
+        lv_obj_set_pos(button_image3, 32, 132);
+        lv_obj_set_event_cb(button_image3, lv_event_handler);
 
-      button_image3 = lv_imgbtn_create(lv_scr_act(), NULL);
-      lv_imgbtn_set_src(button_image3, LV_BTN_STATE_REL, _app3->_symbol);
-      lv_imgbtn_set_src(button_image3, LV_BTN_STATE_PR, _app3->_symbol);
-      lv_imgbtn_set_toggle(button_image3, false);
-      if (_app3->_symbol->header.cf == LV_IMG_CF_ALPHA_1BIT) {
-        lv_imgbtn_set_style(button_image3, LV_IMGBTN_STYLE_REL, &style_imgbtn);
-        lv_imgbtn_set_style(button_image3, LV_IMGBTN_STYLE_PR, &style_imgbtn);
+        image_label = lv_label_create(lv_scr_act(), NULL);
+        lv_label_set_text(image_label, _app3->_title);
+        lv_obj_align(image_label, button_image3, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 2);
       }
-      lv_obj_set_pos(button_image3, 32, 132);
-      lv_obj_set_event_cb(button_image3, lv_event_handler);
 
-      image_label = lv_label_create(lv_scr_act(), NULL);
-      lv_label_set_text(image_label, _app3->_title);
-      lv_obj_align(image_label, button_image3, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 2);
+      if (_app4 != NULL) {
+        button_image4 = lv_imgbtn_create(lv_scr_act(), NULL);
+        lv_imgbtn_set_src(button_image4, LV_BTN_STATE_REL, _app4->_symbol);
+        lv_imgbtn_set_src(button_image4, LV_BTN_STATE_PR, _app4->_symbol);
+        lv_imgbtn_set_toggle(button_image4, false);
+        if (_app4->_symbol->header.cf == LV_IMG_CF_ALPHA_1BIT) {
+          lv_imgbtn_set_style(button_image4, LV_IMGBTN_STYLE_REL, &style_imgbtn);
+          lv_imgbtn_set_style(button_image4, LV_IMGBTN_STYLE_PR, &style_imgbtn);
+        }
+        lv_obj_set_pos(button_image4, 136, 132);
+        lv_obj_set_event_cb(button_image4, lv_event_handler);
 
-      button_image4 = lv_imgbtn_create(lv_scr_act(), NULL);
-      lv_imgbtn_set_src(button_image4, LV_BTN_STATE_REL, _app4->_symbol);
-      lv_imgbtn_set_src(button_image4, LV_BTN_STATE_PR, _app4->_symbol);
-      lv_imgbtn_set_toggle(button_image4, false);
-      if (_app4->_symbol->header.cf == LV_IMG_CF_ALPHA_1BIT) {
-        lv_imgbtn_set_style(button_image4, LV_IMGBTN_STYLE_REL, &style_imgbtn);
-        lv_imgbtn_set_style(button_image4, LV_IMGBTN_STYLE_PR, &style_imgbtn);
+        image_label = lv_label_create(lv_scr_act(), NULL);
+        lv_label_set_text(image_label, _app4->_title);
+        lv_obj_align(image_label, button_image4, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 2);
       }
-      lv_obj_set_pos(button_image4, 136, 132);
-      lv_obj_set_event_cb(button_image4, lv_event_handler);
-
-      image_label = lv_label_create(lv_scr_act(), NULL);
-      lv_label_set_text(image_label, _app4->_title);
-      lv_obj_align(image_label, button_image4, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 2);
     }
 
     virtual void main()
