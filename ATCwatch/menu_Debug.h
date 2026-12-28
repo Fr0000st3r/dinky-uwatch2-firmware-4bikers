@@ -51,8 +51,13 @@ class DebugScreen : public Screen
       lv_label_set_text_fmt(label_button, "Button pressed: 0ms");
       lv_obj_align(label_button, NULL, LV_ALIGN_IN_TOP_LEFT, 10, 125);
 
+      lv_style_copy(&style_img, &lv_style_plain);
+      style_img.image.color = LV_COLOR_WHITE;
+      style_img.image.opa = LV_OPA_COVER;
+
       lv_obj_t * img1 = lv_img_create(lv_scr_act(), NULL);
       lv_img_set_src(img1, &IsymbolDebug);
+      lv_obj_set_style(img1, &style_img);
       lv_obj_align(img1, NULL, LV_ALIGN_IN_BOTTOM_MID, 0, 0);
     }
 
@@ -89,6 +94,7 @@ class DebugScreen : public Screen
 
   private:
     lv_obj_t *label, *label_millis, *label_uptime, *label_reset, *label_wakeup, *label_debug, *label_button;
+    lv_style_t style_img;
     char * wakeup_reason[11] = {"Unset", "Push", "Connect", "Disconnect", "Charged", "Charge", "Button", "Touch", "Accl", "AcclINT", "HTTP"};
 
 };

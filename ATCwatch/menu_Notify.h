@@ -25,8 +25,13 @@ class NotifyScreen : public Screen
     {
       set_gray_screen_style(&sans_regular);
 
+      lv_style_copy(&style_img, &lv_style_plain);
+      style_img.image.color = LV_COLOR_WHITE;
+      style_img.image.opa = LV_OPA_COVER;
+
       lv_obj_t * img1 = lv_img_create(lv_scr_act(), NULL);
       lv_img_set_src(img1, &IsymbolMsg);
+      lv_obj_set_style(img1, &style_img);
       lv_obj_align(img1, NULL, LV_ALIGN_IN_BOTTOM_MID, 0, 0);
 
       /*
@@ -102,6 +107,7 @@ class NotifyScreen : public Screen
 
   private:
     lv_obj_t *label, *label_msg_body, *label_msg_name, *label_msg_title, *label_msg;
+    lv_style_t style_img;
 
     char* string2char(String command) {
       if (command.length() != 0) {
