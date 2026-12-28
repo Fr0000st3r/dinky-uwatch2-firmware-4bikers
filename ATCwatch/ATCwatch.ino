@@ -13,7 +13,6 @@
 #include "inputoutput.h"
 #include "backlight.h"
 #include "battery.h"
-#include "heartrate.h"
 #include "time.h"
 #include "touch.h"
 #include "sleep.h"
@@ -38,14 +37,13 @@ void setup() {
   init_tasks();
   init_bootloader();
   init_fast_spi();//needs to be before init_display and external flash
-  init_i2c();//needs to be before init_hrs3300, init_touch and init_accl
+  init_i2c();//needs to be before init_touch and init_accl
   init_inputoutput();
   init_backlight();
   init_display();
   display_booting();
   set_backlight(3);
   init_battery();
-  init_hrs3300();
   init_time();
   init_touch();
   init_sleep();
@@ -83,8 +81,6 @@ void loop() {
         reset_step_counter();
       }
     } else stepsWhereReseted = false;
-
-    check_timed_heartrate(time_data.min);//Meassure HR every 15minutes
   }
   gets_interrupt_flag();//check interrupt flags and do something with it
 }

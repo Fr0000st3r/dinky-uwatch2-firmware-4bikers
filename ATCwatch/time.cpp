@@ -7,7 +7,6 @@
 #include "Arduino.h"
 #include "sleep.h"
 #include "time.h"
-#include "heartrate.h"
 #include "inputoutput.h"
 #include <TimeLib.h>
 
