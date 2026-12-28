@@ -29,10 +29,11 @@
 #include "menu_Settings.h"
 #include <lvgl.h>
 #include "menu_MotoNav.h"
+#include "menu_MiniMap.h"
 
 long last_main_run;
 int vars_menu = -1;
-int vars_max_menu = 2;
+int vars_max_menu = 3;
 bool swipe_enabled_bool = false;
 
 Screen_def *currentScreen = &homeScreen;
@@ -49,11 +50,14 @@ app_struct updateApp = {"Bootloader", &IsymbolBootloader, &updateScreen};
 app_struct offApp = {"Shutdown", &IsymbolShutdown, &offScreen};
 app_struct debugApp = {"Debug", &IsymbolDebug, &debugScreen};
 
+app_struct miniMapApp = {"MiniMap", &IsymbolChart, &miniMapScreen};
+
 int maxApps = 4;
 AppScreen apps1Screen(1, maxApps, &notifyApp, &motoNavApp, &batteryApp, &settingsApp);
 AppScreen apps2Screen(2, maxApps, &rebootApp, &updateApp, &offApp, &debugApp);
+AppScreen apps3Screen(3, maxApps, &miniMapApp, NULL, NULL, NULL);
 
-Screen_def *menus[3] = {&homeScreen, &apps1Screen, &apps2Screen};
+Screen_def *menus[4] = {&homeScreen, &apps1Screen, &apps2Screen, &apps3Screen};
 
 void init_menu() {
 
