@@ -62,8 +62,13 @@ class HomeScreen : public Screen
       lv_obj_set_style(label_battery, &style_battery);
 
 
+      lv_style_copy(&style_icon, &lv_style_plain);
+      style_icon.image.color = LV_COLOR_WHITE;
+      style_icon.image.opa = LV_OPA_COVER;
+
       img_steps = lv_img_create(lv_scr_act(), NULL);
       lv_img_set_src(img_steps, &IsymbolStepsSmall);
+      lv_obj_set_style(img_steps, &style_icon);
       lv_obj_align(img_steps, NULL, LV_ALIGN_IN_BOTTOM_LEFT, 0, -34);
 
       label_steps = lv_label_create(lv_scr_act(), NULL);
@@ -74,6 +79,7 @@ class HomeScreen : public Screen
 
       img_msg = lv_img_create(lv_scr_act(), NULL);
       lv_img_set_src(img_msg, &IsymbolMsgSmall);
+      lv_obj_set_style(img_msg, &style_icon);
       lv_obj_align(img_msg, NULL, LV_ALIGN_IN_BOTTOM_LEFT, 0, -8);
 
       label_msg = lv_label_create(lv_scr_act(), NULL);
@@ -145,7 +151,7 @@ class HomeScreen : public Screen
     lv_obj_t *label, *label_steps, *label_msg;
     lv_obj_t *label_time, *label_date;
     lv_obj_t *label_ble, *label_battery;
-    lv_style_t style_ble, style_battery, style_msg;
+    lv_style_t style_ble, style_battery, style_msg, style_icon;
     lv_obj_t *img_steps, *img_msg;
 
     char* string2char(String command) {
