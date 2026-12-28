@@ -16,7 +16,6 @@
 #include "battery.h"
 #include "accl.h"
 #include "push.h"
-#include "heartrate.h"
 #include "fonts.h"
 #include "sleep.h"
 #include <lvgl.h>
@@ -63,19 +62,9 @@ class HomeScreen : public Screen
       lv_obj_set_style(label_battery, &style_battery);
 
 
-      img_heart = lv_img_create(lv_scr_act(), NULL);
-      lv_img_set_src(img_heart, &IsymbolHeartSmall);
-      lv_obj_align(img_heart, NULL, LV_ALIGN_IN_BOTTOM_LEFT,  0, -34);
-
-      label_heart = lv_label_create(lv_scr_act(), NULL);
-      lv_obj_set_width(label_heart, 240);
-      lv_label_set_text_fmt(label_heart, "%i", get_last_heartrate());
-      lv_obj_align(label_heart, img_heart, LV_ALIGN_OUT_RIGHT_MID, 2, 0);
-
-
       img_steps = lv_img_create(lv_scr_act(), NULL);
       lv_img_set_src(img_steps, &IsymbolStepsSmall);
-      lv_obj_align(img_steps, NULL, LV_ALIGN_IN_BOTTOM_LEFT, 120, -34);
+      lv_obj_align(img_steps, NULL, LV_ALIGN_IN_BOTTOM_LEFT, 0, -34);
 
       label_steps = lv_label_create(lv_scr_act(), NULL);
       lv_obj_set_width(label_steps, 240);
@@ -110,7 +99,6 @@ class HomeScreen : public Screen
 
       lv_label_set_text_fmt(label_battery, "%i%%", get_battery_percent());
 
-      lv_label_set_text_fmt(label_heart, "%i", get_last_heartrate());
       lv_label_set_text_fmt(label_steps, "%i", accl_data.steps);
 
       if (get_vars_ble_connected())
@@ -154,11 +142,11 @@ class HomeScreen : public Screen
     time_data_struct time_data;
     accl_data_struct accl_data;
     lv_style_t st;
-    lv_obj_t *label, *label_heart, *label_steps, *label_msg;
+    lv_obj_t *label, *label_steps, *label_msg;
     lv_obj_t *label_time, *label_date;
     lv_obj_t *label_ble, *label_battery;
     lv_style_t style_ble, style_battery, style_msg;
-    lv_obj_t * img_heart, *img_steps, *img_msg;
+    lv_obj_t *img_steps, *img_msg;
 
     char* string2char(String command) {
       if (command.length() != 0) {

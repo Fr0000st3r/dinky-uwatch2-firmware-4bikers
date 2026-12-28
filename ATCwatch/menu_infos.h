@@ -15,7 +15,6 @@
 #include "battery.h"
 #include "accl.h"
 #include "push.h"
-#include "heartrate.h"
 
 #define versionString "2.0.1"
 
