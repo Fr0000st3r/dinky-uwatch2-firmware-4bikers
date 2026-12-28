@@ -16,6 +16,7 @@
 #include "push.h"
 #include "accl.h"
 #include "menu.h"
+#include "minimap_rx.h"
 
 String motoArrow = "<";
 String motoDist = "550m";
@@ -64,13 +65,19 @@ int tempLen = 0, tempLen1;
 boolean syn;
 
 void ble_written(BLECentral& central, BLECharacteristic& characteristic) {
+  const uint8_t* raw = characteristic.value();
+  uint8_t rawLen = characteristic.valueLength();
+  if (rawLen > 0 && raw[0] == 0xA5) {
+    minimap_rx_packet(raw, rawLen);
+    return;
+  }
   char remoteCharArray[22];
-  tempLen1 = characteristic.valueLength();
+  tempLen1 = rawLen;
   tempLen = tempLen + tempLen1;
   memset(remoteCharArray, 0, sizeof(remoteCharArray));
-  memcpy(remoteCharArray, characteristic.value(), tempLen1);
+  memcpy(remoteCharArray, raw, tempLen1);
   tempCmd = tempCmd + remoteCharArray;
-  if (tempCmd[tempLen - 2] == '\r' && tempCmd[tempLen - 1] == '\n') {
+  if (tempLen >= 2 && tempCmd[tempLen - 2] == '\r' && tempCmd[tempLen - 1] == '\n') {
     answer = tempCmd.substring(0, tempLen - 2);
     tempCmd = "";
     tempLen = 0;
@@ -156,6 +163,9 @@ void filterCmd(String Command) {
     show_msgBody(Command.substring(8));
   } else if (Command.substring(0, 8) == "AT+TICK=") {
     show_msgBody(Command.substring(8));
+  }
+  else if (Command.substring(0, 7) == "AT+MAP=") {
+    minimap_rx_at_cmd(Command.substring(7));
   }
   else if (Command.substring(0, 7) == "AT+NAV=") {
   String data = Command.substring(7);

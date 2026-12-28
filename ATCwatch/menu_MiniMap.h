@@ -5,6 +5,7 @@
 #include "Arduino.h"
 #include "class.h"
 #include "menu.h"
+#include "minimap_rx.h"
 #include <lvgl.h>
 
 // Tunable colors and widths for on-watch visual adjustment
@@ -23,7 +24,15 @@
 #define MM_WIDTH_PLAYER_FILL   2
 #define MM_DEST_SIZE           14
 
-// Static road network in flash (ready to be replaced by BLE data later)
+// Bounded LVGL object pool caps for BLE frames (avoids exhausting nRF52832 RAM)
+#define MM_MAX_DRAW_STREETS    32
+#define MM_MAX_DRAW_AVENUES    16
+
+static lv_point_t ble_street_pts[MM_MAX_DRAW_STREETS][2];
+static lv_point_t ble_avenue_pts[MM_MAX_DRAW_AVENUES][2];
+static lv_point_t ble_route_pts[MM_MAX_ROUTE];
+
+// Static road network in flash (fallback when no BLE frame has arrived yet)
 static const lv_point_t mm_street_1[] = {
   {0, 68}, {52, 82}, {98, 70}, {162, 92}, {240, 74}
 };
@@ -66,42 +75,36 @@ class MiniMapScreen : public Screen
       style_bg.body.grad_color = MM_COLOR_BG;
       lv_obj_set_style(lv_scr_act(), &style_bg);
 
-      // Street style
       lv_style_copy(&style_street, &lv_style_plain);
       style_street.line.color = MM_COLOR_STREET;
       style_street.line.width = MM_WIDTH_STREET;
       style_street.line.rounded = 1;
       style_street.line.opa = LV_OPA_COVER;
 
-      // Avenue style
       lv_style_copy(&style_avenue, &lv_style_plain);
       style_avenue.line.color = MM_COLOR_AVENUE;
       style_avenue.line.width = MM_WIDTH_AVENUE;
       style_avenue.line.rounded = 1;
       style_avenue.line.opa = LV_OPA_COVER;
 
-      // Route style
       lv_style_copy(&style_route, &lv_style_plain);
       style_route.line.color = MM_COLOR_ROUTE;
       style_route.line.width = MM_WIDTH_ROUTE;
       style_route.line.rounded = 1;
       style_route.line.opa = LV_OPA_COVER;
 
-      // Player border style (dark outline)
       lv_style_copy(&style_player_border, &lv_style_plain);
       style_player_border.line.color = MM_COLOR_PLAYER_BORDER;
       style_player_border.line.width = MM_WIDTH_PLAYER_BORDER;
       style_player_border.line.rounded = 1;
       style_player_border.line.opa = LV_OPA_COVER;
 
-      // Player fill style (white triangle)
       lv_style_copy(&style_player_fill, &lv_style_plain);
       style_player_fill.line.color = MM_COLOR_PLAYER_FILL;
       style_player_fill.line.width = MM_WIDTH_PLAYER_FILL;
       style_player_fill.line.rounded = 1;
       style_player_fill.line.opa = LV_OPA_COVER;
 
-      // Destination marker style (green dot)
       lv_style_copy(&style_dest, &lv_style_plain);
       style_dest.body.main_color = MM_COLOR_DEST;
       style_dest.body.grad_color = MM_COLOR_DEST;
@@ -110,33 +113,22 @@ class MiniMapScreen : public Screen
       style_dest.body.radius = LV_RADIUS_CIRCLE;
       style_dest.body.opa = LV_OPA_COVER;
 
-      // 4 thin streets
-      add_line(mm_street_1, sizeof(mm_street_1) / sizeof(mm_street_1[0]), &style_street);
-      add_line(mm_street_2, sizeof(mm_street_2) / sizeof(mm_street_2[0]), &style_street);
-      add_line(mm_street_3, sizeof(mm_street_3) / sizeof(mm_street_3[0]), &style_street);
-      add_line(mm_street_4, sizeof(mm_street_4) / sizeof(mm_street_4[0]), &style_street);
-
-      // 2 wide avenues
-      add_line(mm_avenue_1, sizeof(mm_avenue_1) / sizeof(mm_avenue_1[0]), &style_avenue);
-      add_line(mm_avenue_2, sizeof(mm_avenue_2) / sizeof(mm_avenue_2[0]), &style_avenue);
-
-      // 1 route polyline
-      add_line(mm_route_pts, sizeof(mm_route_pts) / sizeof(mm_route_pts[0]), &style_route);
-
-      // 1 destination dot at end of route (184, 52)
-      lv_obj_t *dest = lv_obj_create(lv_scr_act(), NULL);
-      lv_obj_set_size(dest, MM_DEST_SIZE, MM_DEST_SIZE);
-      lv_obj_set_pos(dest, 184 - (MM_DEST_SIZE / 2), 52 - (MM_DEST_SIZE / 2));
-      lv_obj_set_style(dest, &style_dest);
-      lv_obj_set_click(dest, false);
-
-      // 2 player lines (dark border + white triangle) at center
-      add_line(mm_player_pts, sizeof(mm_player_pts) / sizeof(mm_player_pts[0]), &style_player_border);
-      add_line(mm_player_pts, sizeof(mm_player_pts) / sizeof(mm_player_pts[0]), &style_player_fill);
+      last_drawn_version = 0;
+      if (minimap_has_frame()) {
+        render_ble_frame(minimap_get_front());
+        last_drawn_version = minimap_frame_version();
+      } else {
+        render_static_demo();
+      }
     }
 
     virtual void main()
     {
+      if (minimap_has_frame() && minimap_frame_version() != last_drawn_version) {
+        lv_obj_clean(lv_scr_act());
+        render_ble_frame(minimap_get_front());
+        last_drawn_version = minimap_frame_version();
+      }
     }
 
     virtual void up() { inc_vars_menu(); }
@@ -154,6 +146,71 @@ class MiniMapScreen : public Screen
     lv_style_t style_street, style_avenue, style_route;
     lv_style_t style_player_border, style_player_fill;
     lv_style_t style_dest;
+    uint32_t last_drawn_version;
+
+    void render_static_demo()
+    {
+      add_line(mm_street_1, sizeof(mm_street_1) / sizeof(mm_street_1[0]), &style_street);
+      add_line(mm_street_2, sizeof(mm_street_2) / sizeof(mm_street_2[0]), &style_street);
+      add_line(mm_street_3, sizeof(mm_street_3) / sizeof(mm_street_3[0]), &style_street);
+      add_line(mm_street_4, sizeof(mm_street_4) / sizeof(mm_street_4[0]), &style_street);
+      add_line(mm_avenue_1, sizeof(mm_avenue_1) / sizeof(mm_avenue_1[0]), &style_avenue);
+      add_line(mm_avenue_2, sizeof(mm_avenue_2) / sizeof(mm_avenue_2[0]), &style_avenue);
+
+      add_line(mm_route_pts, sizeof(mm_route_pts) / sizeof(mm_route_pts[0]), &style_route);
+
+      lv_obj_t *dest = lv_obj_create(lv_scr_act(), NULL);
+      lv_obj_set_size(dest, MM_DEST_SIZE, MM_DEST_SIZE);
+      lv_obj_set_pos(dest, 184 - (MM_DEST_SIZE / 2), 52 - (MM_DEST_SIZE / 2));
+      lv_obj_set_style(dest, &style_dest);
+      lv_obj_set_click(dest, false);
+
+      add_line(mm_player_pts, sizeof(mm_player_pts) / sizeof(mm_player_pts[0]), &style_player_border);
+      add_line(mm_player_pts, sizeof(mm_player_pts) / sizeof(mm_player_pts[0]), &style_player_fill);
+    }
+
+    void render_ble_frame(const mm_frame_buf_t *f)
+    {
+      // Minor streets
+      uint16_t ns = (f->street_count <= MM_MAX_DRAW_STREETS) ? f->street_count : MM_MAX_DRAW_STREETS;
+      for (uint16_t i = 0; i < ns; i++) {
+        ble_street_pts[i][0].x = f->streets[i].x1;
+        ble_street_pts[i][0].y = f->streets[i].y1;
+        ble_street_pts[i][1].x = f->streets[i].x2;
+        ble_street_pts[i][1].y = f->streets[i].y2;
+        add_line(ble_street_pts[i], 2, &style_street);
+      }
+
+      // Avenues
+      uint16_t na = (f->avenue_count <= MM_MAX_DRAW_AVENUES) ? f->avenue_count : MM_MAX_DRAW_AVENUES;
+      for (uint16_t i = 0; i < na; i++) {
+        ble_avenue_pts[i][0].x = f->avenues[i].x1;
+        ble_avenue_pts[i][0].y = f->avenues[i].y1;
+        ble_avenue_pts[i][1].x = f->avenues[i].x2;
+        ble_avenue_pts[i][1].y = f->avenues[i].y2;
+        add_line(ble_avenue_pts[i], 2, &style_avenue);
+      }
+
+      // Route + green destination marker at last route point
+      if (f->route_count >= 2) {
+        uint16_t nr = (f->route_count <= MM_MAX_ROUTE) ? f->route_count : MM_MAX_ROUTE;
+        for (uint16_t i = 0; i < nr; i++) {
+          ble_route_pts[i].x = f->route[i].x;
+          ble_route_pts[i].y = f->route[i].y;
+        }
+        add_line(ble_route_pts, nr, &style_route);
+
+        lv_obj_t *dest = lv_obj_create(lv_scr_act(), NULL);
+        lv_obj_set_size(dest, MM_DEST_SIZE, MM_DEST_SIZE);
+        lv_obj_set_pos(dest, ble_route_pts[nr - 1].x - (MM_DEST_SIZE / 2), ble_route_pts[nr - 1].y - (MM_DEST_SIZE / 2));
+        lv_obj_set_style(dest, &style_dest);
+        lv_obj_set_click(dest, false);
+      }
+
+      // Player triangle at center
+      add_line(mm_player_pts, sizeof(mm_player_pts) / sizeof(mm_player_pts[0]), &style_player_border);
+      add_line(mm_player_pts, sizeof(mm_player_pts) / sizeof(mm_player_pts[0]), &style_player_fill);
+    }
 
     lv_obj_t *add_line(const lv_point_t *pts, uint16_t count, const lv_style_t *style)
     {
